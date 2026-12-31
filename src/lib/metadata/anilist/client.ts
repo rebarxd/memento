@@ -43,7 +43,13 @@ export async function anilistRequest<T>(
     throw new Error(`AniList API error: ${response.status}`);
   }
 
-  const result: AniListResponse<T> = await response.json();
+  let result: AniListResponse<T>;
+
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("AniList returned an invalid JSON response.");
+  }
 
   if (result.errors?.length) {
     throw new Error(result.errors[0].message);

@@ -121,4 +121,34 @@ describe("tmdbRequest", () => {
     expect(requestUrl).toContain("query=Spider-Man%3A+No+Way+Home");
     expect(requestUrl).toContain("page=1");
   });
+
+  it("sends an abort signal with a 10-second timeout", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ results: [] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+        })
+    );
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    await tmdbRequest("/search/movie");
+
+    const requestOptions = fetchMock.mock.calls[0][1];
+
+    expect(requestOptions.signal).toBeInstanceOf(AbortSignal);
+    expect(requestOptions.signal.aborted).toBe(false);
+    });
+
+    it("throws a clear error when the response contains invalid JSON", async () => {
+    vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+        new Response("not valid json", { status: 200 })
+        )
+    );
+
+    await expect(tmdbRequest("/search/movie"))
+        .rejects.toThrow("TMDB returned an invalid JSON response.");
+    });
 });

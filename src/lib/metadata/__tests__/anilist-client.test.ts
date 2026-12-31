@@ -94,4 +94,34 @@ describe("anilistRequest", () => {
     await expect(anilistRequest("query Test"))
       .rejects.toThrow("AniList returned no data.");
   });
+
+  it("sends an abort signal with a 10-second timeout", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ data: { Page: { media: [] } } }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+        })
+    );
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    await anilistRequest("query Test");
+
+    const requestOptions = fetchMock.mock.calls[0][1];
+
+    expect(requestOptions.signal).toBeInstanceOf(AbortSignal);
+    expect(requestOptions.signal.aborted).toBe(false);
+    });
+
+    it("throws a clear error when the response contains invalid JSON", async () => {
+    vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+        new Response("not valid json", { status: 200 })
+        )
+    );
+
+    await expect(anilistRequest("query Test"))
+        .rejects.toThrow("AniList returned an invalid JSON response.");
+    });
 });

@@ -50,5 +50,9 @@ export async function tmdbRequest<T>(
     throw new Error(`TMDB API error: ${response.status}`);
   }
 
-  return response.json() as Promise<T>;
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new Error("TMDB returned an invalid JSON response.");
+  }
 }
