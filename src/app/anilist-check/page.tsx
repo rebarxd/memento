@@ -1,12 +1,12 @@
-
 export const instant = false;
 
+import { classifyAniListMedia } from "@/lib/metadata/anilist/classification";
 import { searchAniList } from "@/lib/metadata/anilist/queries";
 
 export default async function AniListCheckPage() {
   const [animeResults, mangaResults] = await Promise.all([
     searchAniList("Frieren", "ANIME"),
-    searchAniList("Berserk", "MANGA"),
+    searchAniList("Be the actor", "MANGA"),
   ]);
 
   return (
@@ -43,6 +43,12 @@ export default async function AniListCheckPage() {
                 <p className="text-sm text-[#A49D93]">
                   {media.format} · {media.startDate.year ?? "Unknown year"}
                 </p>
+                <p className="mt-2 text-sm text-[#A49D93]">
+                  Category: {classifyAniListMedia(media)}
+                </p>
+                <p className="text-sm text-[#A49D93]">
+                  Country: {media.countryOfOrigin ?? "Unknown"}
+                </p>
                 <p className="mt-2 text-sm">
                   {media.genres.join(", ")}
                 </p>
@@ -78,6 +84,12 @@ export default async function AniListCheckPage() {
                 </h3>
                 <p className="text-sm text-[#A49D93]">
                   {media.format} · {media.startDate.year ?? "Unknown year"}
+                </p>
+                <p className="mt-2 text-sm text-[#A49D93]">
+                  Category: {classifyAniListMedia(media)}
+                </p>
+                <p className="text-sm text-[#A49D93]">
+                  Country: {media.countryOfOrigin ?? "Unknown"}
                 </p>
                 <p className="mt-2 text-sm">
                   {media.genres.join(", ")}
