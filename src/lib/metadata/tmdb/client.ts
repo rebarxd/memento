@@ -1,4 +1,6 @@
+
 const TMDB_API_URL = "https://api.themoviedb.org/3";
+const API_TIMEOUT_MS = 10_000;
 
 export async function tmdbRequest<T>(
   endpoint: string,
@@ -22,16 +24,27 @@ export async function tmdbRequest<T>(
     ? `${TMDB_API_URL}${endpoint}?${queryString}`
     : `${TMDB_API_URL}${endpoint}`;
 
-  const response = await fetch(url, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/json",
-    },
-    next: {
-      revalidate: 3600,
-    },
-  });
+  let response: Response;
+
+  try {
+    response = await fetch(url, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/json",
+      },
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
+      next: {
+        revalidate: 3600,
+      },
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new Error("TMDB request timed out after 10 seconds.");
+    }
+
+    throw new Error("TMDB network request failed.");
+  }
 
   if (!response.ok) {
     throw new Error(`TMDB API error: ${response.status}`);

@@ -61,13 +61,11 @@ export async function searchAniList(
   );
 
   const relevantResults = filterRelevantResults(
-  data.Page.media,
-  normalizedSearch
+    data.Page.media,
+    normalizedSearch
   );
 
   return filterByFormat(relevantResults, type);
-//   return data.Page.media;
-  return filterRelevantResults(data.Page.media, normalizedSearch);
 }
 
 
