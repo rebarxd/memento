@@ -13,6 +13,7 @@ const SEARCH_MEDIA_QUERY = `
         idMal
         type
         format
+        countryOfOrigin
         title {
           romaji
           english

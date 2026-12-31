@@ -15,6 +15,7 @@ export type AniListMedia = {
   id: number;
   idMal: number | null;
   type: "ANIME" | "MANGA";
+  countryOfOrigin: string | null;
   format: AniListMediaFormat | null;
   title: {
     romaji: string | null;
