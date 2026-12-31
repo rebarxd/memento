@@ -26,7 +26,19 @@ export async function searchTMDBMovies(
       page: 1,
     }
   );
+  
+  if (!data || typeof data !== "object") {
+    throw new Error(
+      "TMDB returned an invalid response structure."
+    );
+  }
 
+  if (!Array.isArray(data.results)) {
+    throw new Error(
+      "TMDB returned an invalid results list."
+    );
+  
+  }
   return data.results;
 }
 
@@ -51,6 +63,18 @@ export async function searchTMDBTVSeries(
       page: 1,
     }
   );
+
+  if (!data || typeof data !== "object") {
+    throw new Error(
+      "TMDB returned an invalid response structure."
+    );
+  }
+
+  if (!Array.isArray(data.results)) {
+    throw new Error(
+      "TMDB returned an invalid results list."
+    );
+  }
 
   return data.results;
 }

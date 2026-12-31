@@ -59,6 +59,18 @@ export async function searchAniList(
       type,
     }
   );
+  
+  if (!data || typeof data !== "object" || !("Page" in data)) {
+    throw new Error(
+      "AniList returned an invalid response structure."
+    );
+  }
+
+  if (!data.Page || !Array.isArray(data.Page.media)) {
+    throw new Error(
+      "AniList returned an invalid media list."
+    );
+  }
 
   const relevantResults = filterRelevantResults(
     data.Page.media,
