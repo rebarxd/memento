@@ -170,5 +170,75 @@ describe("searchMediaMetadata", () => {
 
     expect(results).toEqual([]);
   });
+
+  it("trims the query before sending it to the provider", async () => {
+    vi.mocked(searchAniList).mockResolvedValue([]);
+
+    const results = await searchMediaMetadata("  Frieren  ", "anime");
+
+    expect(results).toEqual([]);
+    expect(searchAniList).toHaveBeenCalledWith("Frieren", "ANIME");
+  });
+
+  it("searches manga through AniList", async () => {
+    vi.mocked(searchAniList).mockResolvedValue([]);
+
+    await searchMediaMetadata("Example", "manga");
+
+    expect(searchAniList).toHaveBeenCalledWith("Example", "MANGA");
+  });
+
+  it("searches manhua through AniList", async () => {
+    vi.mocked(searchAniList).mockResolvedValue([]);
+
+    await searchMediaMetadata("Example", "manhua");
+
+    expect(searchAniList).toHaveBeenCalledWith("Example", "MANGA");
+  });
+
+  it("filters results with categories that do not match the requested category", async () => {
+    vi.mocked(searchAniList).mockResolvedValue([
+      { id: 1 } as AniListMedia,
+      { id: 2 } as AniListMedia,
+      { id: 3 } as AniListMedia,
+    ]);
+
+    const normalizedById: Record<number, ExternalMediaMetadata> = {
+      1: createMetadata({ mediaType: "manga" }),
+      2: createMetadata({ mediaType: "manhwa" }),
+      3: createMetadata({ mediaType: null }),
+    };
+
+    vi.mocked(normalizeAniListMedia).mockImplementation(
+      (media) => normalizedById[media.id]
+    );
+
+    const results = await searchMediaMetadata("Example", "manga");
+
+    expect(results.map((media) => media.mediaType)).toEqual([
+      "manga",
+      null,
+    ]);
+  });
+
+  it("propagates AniList provider errors", async () => {
+    vi.mocked(searchAniList).mockRejectedValue(
+      new Error("AniList unavailable")
+    );
+
+    await expect(
+      searchMediaMetadata("Frieren", "anime")
+    ).rejects.toThrow("AniList unavailable");
+  });
+
+  it("propagates TMDB provider errors", async () => {
+    vi.mocked(searchTMDBMovies).mockRejectedValue(
+      new Error("TMDB unavailable")
+    );
+
+    await expect(
+      searchMediaMetadata("Inception", "movie")
+    ).rejects.toThrow("TMDB unavailable");
+  });
 });
 
